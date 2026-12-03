@@ -3,6 +3,16 @@ const path = require('path');
 function createServer() {
   const app = express();
 
+  // The dashboard serves local usage data without auth, so only answer
+  // requests addressed to a loopback name. This blocks DNS-rebinding pages
+  // (attacker.example resolving to 127.0.0.1) from reading /api/data.
+  const LOOPBACK_HOSTS = new Set(['localhost', '127.0.0.1', '[::1]']);
+  app.use((req, res, next) => {
+    const host = (req.headers.host || '').toLowerCase().replace(/:\d+$/, '');
+    if (LOOPBACK_HOSTS.has(host)) return next();
+    res.status(403).json({ error: 'Forbidden: dashboard only answers on localhost' });
+  });
+
   // Cache parsed data (reparse on demand via refresh endpoint)
   let cachedData = null;
 

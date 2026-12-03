@@ -45,3 +45,18 @@ describe('GET /api/refresh', () => {
     expect(res.body).toHaveProperty('ok', true);
   });
 });
+
+describe('Host header guard (DNS rebinding)', () => {
+  const app = createServer();
+
+  test('rejects requests whose Host is not a loopback name', async () => {
+    const res = await request(app).get('/api/data').set('Host', 'attacker.example:3456');
+    expect(res.status).toBe(403);
+  });
+
+  test.each(['localhost:3456', '127.0.0.1:3456', '[::1]:3456', 'localhost'])(
+    'allows loopback Host %s', async (host) => {
+      const res = await request(app).get('/api/presets').set('Host', host);
+      expect(res.status).toBe(200);
+    });
+});

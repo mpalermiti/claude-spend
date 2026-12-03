@@ -86,8 +86,10 @@ if (args.includes('--quota')) {
 
   const app = createServer();
 
-  const server = app.listen(port, async () => {
-    const url = `http://localhost:${port}`;
+  // Bind to loopback only: the dashboard has no auth and shows project names
+  // and prompt openings, so it must not be reachable from the LAN.
+  const server = app.listen(port, '127.0.0.1', async () => {
+    const url = `http://127.0.0.1:${port}`;
     console.log(`\n  claude-spend dashboard running at ${url}\n`);
 
     if (!noOpen) {
